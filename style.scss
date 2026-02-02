@@ -235,6 +235,7 @@ a:hover {
 
 .profile-col-1 {
   width: calc(40% - 15px);
+  padding-left: 10px;
 }
 
 .profile-col-2 {
@@ -263,12 +264,18 @@ a:hover {
   clear: both;
 }
 
+#my-pic {
+  width: 168px;
+  height: 168px;
+  margin: 0 auto;
+}
+
 .circle-img {
-  margin: 0px auto;
   width: 168px;
   height: 168px;
   object-fit: cover;
   border-radius: 50%;
+  display: block;
 }
 
 .border-dark {
