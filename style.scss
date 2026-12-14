@@ -406,6 +406,16 @@ a:hover {
   text-align: left;
 }
 
+.email-notice-agent {
+  font-size: 13px;
+  color: #666;
+  border-top: 1px dashed #ddd;
+  padding-top: 10px;
+  i {
+    margin-right: 4px;
+  }
+}
+
 .email-notice-highlight {
   background: #eef2fb;
   border-left: 3px solid #002676;
