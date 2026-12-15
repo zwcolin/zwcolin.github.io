@@ -92,7 +92,16 @@ function stop(){
   fade(0, 600, function(){ if (!on) audio.pause(); });
 }
 
-btn.addEventListener("click", function(){ on ? stop() : start(); });
+btn.addEventListener("click", function(){ btn.classList.remove("hint"); on ? stop() : start(); });
+
+// Full label where it fits: always on wide screens, and at the top of the page
+// elsewhere; tuck to an icon once the reader scrolls into the text.
+var mqWide = mq("(min-width: 1180px)");
+function tuck(){ btn.classList.toggle("compact", !mqWide.matches && window.scrollY > 60); }
+window.addEventListener("scroll", tuck, { passive:true });
+onMq(mqWide, tuck);
+tuck();
+btn.classList.add("hint");
 
 audio.addEventListener("playing", function(){ if (on){ setUI("on"); startVisuals(); } });
 audio.addEventListener("waiting", function(){ if (on) setUI("loading"); });
@@ -188,7 +197,7 @@ function placeGlows(t, bass, mid, bl){
 
 function pulse(){
   if (ring && ring.animate) ring.animate(
-    [{ transform:"scale(1)", opacity:0.5 }, { transform:"scale(1.9)", opacity:0 }],
+    [{ boxShadow:"0 0 0 0 " + brand, opacity:0.55 }, { boxShadow:"0 0 0 14px " + brand, opacity:0 }],
     { duration:900, easing:"cubic-bezier(.22,1,.36,1)" });
 }
 
