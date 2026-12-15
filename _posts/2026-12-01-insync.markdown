@@ -1,0 +1,11 @@
+---
+layout: post
+venue: "Preprint"
+title:  "InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning"
+authors: Junwei Yu*, Tsung-Han Wu*, <strong>Zirui Wang</strong>, Fangzhou Zhao, Guanyou Li, Joseph E. Gonzalez, Adam Yala, David M. Chan, XuDong Wang, Trevor Darrell
+date:   2026-12-01 18:57:16 +00:00
+website: "https://insync-robotics.github.io/"
+arxiv: "https://arxiv.org/abs/2612.04415"
+categories: research
+---
+We introduce InSync, a reinforcement learning framework that aligns System 2 VLM planners with System 1 low-level policies through turn-level feedback from a training-only world-state verifier. InSync outperforms existing RL baselines on EB-ALFRED and RoboLab-120 with up to 4.5x better training efficiency than GRPO, and transfers across low-level policies without further training.

@@ -1,0 +1,11 @@
+---
+layout: post
+venue: "Preprint"
+title:  "Measuring Agentic Physical Reasoning"
+authors: Heekyung Lee, <strong>Zirui Wang</strong>, Fiona Ryan, David M. Chan, Trevor Darrell, Yutong Bai
+date:   2026-12-02 05:38:25 +00:00
+website: "https://kyunnilee.github.io/blog/2026/apro/"
+arxiv: "https://arxiv.org/abs/2612.03204"
+categories: research
+---
+We introduce APRO, a simulator-grounded suite of 480 items across 11 tasks that measures how VLMs turn physical perception into action: inferring physical properties, predicting from experience, and adapting through active interaction. Models benefit from physical evidence when predicting, but struggle to generate the actions needed to acquire it.

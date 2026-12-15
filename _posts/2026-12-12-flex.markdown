@@ -1,0 +1,12 @@
+---
+layout: post
+image: /flex/media/FLEx-animated.gif
+venue: "Preprint"
+title:  "Thanks for Failing: Better Test-Time Search from Wrong Attempts"
+authors: <strong>Zirui Wang</strong>, Shishir G. Patil, Han Zhang, Wen Ye, Shixing Yu, Yichuan Wang, Qiuyang Mang, Tianyi Jin, Junwei Yu, Jiaxin Ge, Qi Qi, Vishrav Chaudhary, Trevor Darrell, Joseph E. Gonzalez, Ankit Ramchandani
+date:   2026-12-12 00:00:00 +00:00
+website: "/flex/"
+code: "https://github.com/facebookresearch/FLEx"
+categories: research
+---
+We introduce FLEx, which turns a model's own failed attempts into token-level guidance at decoding time, without training. A clean context and a failure-conditioned context decode in lockstep from the same weights, and contrasting their logits at every token steers the model away from answers it has already gotten wrong.

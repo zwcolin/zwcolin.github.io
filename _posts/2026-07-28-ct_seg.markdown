@@ -1,0 +1,10 @@
+---
+layout: post
+venue: "Preprint"
+title:  "Open-Ended CT Volume Segmentation with Weak Supervision from Language"
+authors: Sanjay Subramanian, Junwei Yu, <strong>Zirui Wang</strong>, Rohil Malpani, Maggie Chung, Adam Yala, Dan Klein, Trevor Darrell
+date:   2026-07-28 15:29:12 +00:00
+arxiv: "https://arxiv.org/abs/2607.25860"
+categories: research
+---
+We train a text-conditioned CT segmentation model by finetuning SAM3 with voxel-level supervision plus coarse slice-level supervision extracted from radiology reports. On ReXGroundingCT, the weak supervision improves dice score by 8% relative with 1000 fully labeled volumes and by 22% with 250.
