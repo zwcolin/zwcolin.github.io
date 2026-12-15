@@ -474,22 +474,69 @@ details[open] summary::before{transform:rotate(90deg)}
 }
 
 /* Ambience layer sits under all content (z-index -1 on the root stacking
-   context; body's background paints on the canvas beneath it). Glows hug the
-   viewport edges and cards stay opaque, so the reading column keeps its contrast. */
+   context; body's background paints on the canvas beneath it). Colours are the
+   Meta swatch families (CMYK swatches converted to sRGB with ColorSync).
+   Readability first: .vibe-amb is masked down to 20% strength behind the
+   reading column, so text keeps WCAG AA contrast; the effect lives in the side
+   margins and along the bottom. The neon tubes hug the screen edges, outside
+   the mask and outside the text. vibe.js drives only opacity/transform here. */
 #vibe{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
   opacity:0; transition:opacity 1.6s ease}
 #vibe.on{opacity:1}
-/* wave strip along the bottom; height must match WAVE_H in vibe.js */
+#vibe i{position:absolute; display:block; opacity:0; will-change:opacity}
+.vibe-amb{position:absolute; inset:0;
+  --clear:rgba(0,0,0,.2);
+  -webkit-mask-image:linear-gradient(90deg, #000 calc(50% - 580px), var(--clear) calc(50% - 408px),
+    var(--clear) calc(50% + 408px), #000 calc(50% + 580px));
+  mask-image:linear-gradient(90deg, #000 calc(50% - 580px), var(--clear) calc(50% - 408px),
+    var(--clear) calc(50% + 408px), #000 calc(50% + 580px))}
+/* the sea: wave strip along the bottom; height must match WAVE_H in vibe.js */
 #vibe canvas{position:absolute; left:0; bottom:0; width:100%; height:34%}
-.vg{position:absolute; left:0; top:0; width:72vmax; height:72vmax; margin:-36vmax 0 0 -36vmax;
+
+/* sky glows at the edges: Purple 800, Pink 800, Yellow 500 */
+#vibe .vg{left:0; top:0; width:72vmax; height:72vmax; margin:-36vmax 0 0 -36vmax;
   border-radius:50%; will-change:transform, opacity}
-.vg1{background:radial-gradient(closest-side, rgba(22,119,241,.20), rgba(22,119,241,0))}
-.vg2{background:radial-gradient(closest-side, rgba(240,105,25,.13), rgba(240,105,25,0))}
-.vg3{background:radial-gradient(closest-side, rgba(106,63,192,.14), rgba(106,63,192,0))}
+.vg1{background:radial-gradient(closest-side, rgba(80,77,142,.16), rgba(80,77,142,0))}
+.vg2{background:radial-gradient(closest-side, rgba(194,51,130,.11), rgba(194,51,130,0))}
+.vg3{background:radial-gradient(closest-side, rgba(246,213,36,.14), rgba(246,213,36,0))}
+
+/* horizon: cool dusk (Blue 800 -> Teal 600) and warm sunset (Yellow 500 -> Pink 600),
+   crossfaded by the song's section */
+#vibe .vh{left:0; right:0; bottom:0; height:46%}
+.vh-c{background:linear-gradient(to top, rgba(20,76,143,.10), rgba(0,160,141,.04) 45%, rgba(0,160,141,0))}
+.vh-w{background:linear-gradient(to top, rgba(246,213,36,.14), rgba(218,123,166,.07) 40%, rgba(218,123,166,0))}
+
+/* stage beams (Yellow 300 -> Pink 300), drops only, in the side margins; hidden where margins are narrow */
+#vibe .vb{bottom:-4vh; width:min(18vw, 240px); height:108vh; margin-left:calc(min(18vw, 240px) / -2);
+  transform-origin:50% 100%; will-change:transform, opacity;
+  background:radial-gradient(50% 100% at 50% 100%, rgba(241,220,146,.16), rgba(236,187,206,.07) 45%, rgba(236,187,206,0) 72%)}
+.vb-l{left:7%}
+#vibe .vb-r{left:93%}
+@media (max-width:1100px){ #vibe .vb{display:none} }
+
+/* neon: thin tubes on the screen's left and right edges (Blue 600 / Pink 800), glow kept
+   within the 22px page gutter so it never reaches text */
+#vibe .vn{top:12%; bottom:12%; width:2px; border-radius:2px}
+.vn-l{left:0}
+#vibe .vn-r{right:0}
+.vn-c{background:linear-gradient(to bottom, rgba(21,133,187,0), rgba(21,133,187,.9) 22%, rgba(21,133,187,.9) 78%, rgba(21,133,187,0));
+  filter:drop-shadow(0 0 3px rgba(21,133,187,.6)) drop-shadow(0 0 7px rgba(21,133,187,.3))}
+.vn-w{background:linear-gradient(to bottom, rgba(194,51,130,0), rgba(194,51,130,.9) 22%, rgba(194,51,130,.9) 78%, rgba(194,51,130,0));
+  filter:drop-shadow(0 0 3px rgba(194,51,130,.55)) drop-shadow(0 0 7px rgba(194,51,130,.28))}
+/* the reading-progress rail turns into a neon tube while music plays */
+#prog.neon{background:linear-gradient(90deg, #1585bb, #716da4 50%, #c23382)}
+
 @media (prefers-color-scheme:dark){
-  .vg1{background:radial-gradient(closest-side, rgba(65,155,215,.26), rgba(65,155,215,0))}
-  .vg2{background:radial-gradient(closest-side, rgba(240,105,25,.15), rgba(240,105,25,0))}
-  .vg3{background:radial-gradient(closest-side, rgba(185,162,242,.17), rgba(185,162,242,0))}
+  .vg1{background:radial-gradient(closest-side, rgba(113,109,164,.24), rgba(113,109,164,0))}
+  .vg2{background:radial-gradient(closest-side, rgba(194,51,130,.18), rgba(194,51,130,0))}
+  .vg3{background:radial-gradient(closest-side, rgba(246,213,36,.12), rgba(246,213,36,0))}
+  .vh-c{background:linear-gradient(to top, rgba(21,133,187,.16), rgba(0,160,141,.06) 45%, rgba(0,160,141,0))}
+  .vh-w{background:linear-gradient(to top, rgba(246,213,36,.15), rgba(194,51,130,.10) 40%, rgba(194,51,130,0))}
+  #vibe .vb{background:radial-gradient(50% 100% at 50% 100%, rgba(241,220,146,.15), rgba(218,123,166,.07) 45%, rgba(218,123,166,0) 72%)}
+  .vn-c{background:linear-gradient(to bottom, rgba(149,204,228,0), rgba(149,204,228,.9) 22%, rgba(149,204,228,.9) 78%, rgba(149,204,228,0));
+    filter:drop-shadow(0 0 3px rgba(21,133,187,.8)) drop-shadow(0 0 8px rgba(21,133,187,.4))}
+  .vn-w{background:linear-gradient(to bottom, rgba(218,123,166,0), rgba(218,123,166,.9) 22%, rgba(218,123,166,.9) 78%, rgba(218,123,166,0));
+    filter:drop-shadow(0 0 3px rgba(194,51,130,.8)) drop-shadow(0 0 8px rgba(194,51,130,.4))}
 }
-.music-credit{font-size:13px; line-height:1.6; color:var(--ink3); margin-top:-4px}
+.music-credit{font-size:13px; line-height:1.6; color:var(--ink2); margin-top:-4px}
 @media print{ .bgm, #vibe{display:none} }
