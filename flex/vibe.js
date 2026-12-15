@@ -1,7 +1,7 @@
 /* Background music for the FLEx page.
    Off by default. The toggle fades the track in/out; while it plays, an
-   audio-reactive ambience layer (edge glows + drifting motes) fades in under
-   the content, and the button shows a live equalizer. */
+   audio-reactive ambience layer (edge glows + soft waves along the bottom)
+   fades in under the content, and the button shows a live equalizer. */
 (function(){
 "use strict";
 var audio = document.getElementById("bgm"),
@@ -128,60 +128,45 @@ function mediaSession(){
 }
 
 /* ── ambience ─────────────────────────────────────────── */
-var W = 0, H = 0, motes = [], bokeh = [], sprites = [], softs = [], brand = "", last = 0;
+// Two soft layers with no crisp shapes, so nothing competes with the text:
+// colour glows drifting at the viewport edges, and translucent waves along
+// the bottom whose height and speed follow the music.
+var W = 0, H = 0, CH = 0, cols = [], brand = "", last = 0;
 var E = [0, 0, 0, 0], AV = [0, 0, 0, 0], R = [0, 0, 0, 0], eq = [0, 0, 0, 0],
     bAvg = 0, bDev = 0, bloom = 0, lastBeat = 0;
 // glow anchors (viewport fractions) keep the light at the edges, off the text column
 var ANCH = [[0.06, 0.10], [0.97, 0.48], [0.22, 0.98]],
     SPD  = [[0.11, 0.07], [0.08, 0.12], [0.06, 0.09]];
+// waves: the canvas covers the bottom WAVE_H of the viewport (matches style.css).
+// base/amp are fractions of that strip; band picks which part of the sound drives it;
+// a = peak opacity [light, dark].
+var WAVE_H = 0.34;
+var WAVES = [
+  { c:0, base:0.46, amp:0.12, k:[1.3, 2.9], v:[0.32, -0.21], band:0, a:[0.075, 0.13] },
+  { c:2, base:0.60, amp:0.10, k:[1.9, 4.1], v:[-0.26, 0.38], band:2, a:[0.06, 0.10] },
+  { c:1, base:0.74, amp:0.08, k:[2.7, 5.3], v:[0.44, -0.30], band:3, a:[0.05, 0.085] }
+];
+for (var wi = 0; wi < WAVES.length; wi++) WAVES[wi].p = [Math.random() * 6.283, Math.random() * 6.283];
 
 function palette(){
   return mqDark.matches
-    ? [[65,155,215], [240,105,25], [185,162,242], [158,203,240]]
-    : [[22,119,241], [240,105,25], [106,63,192], [0,100,224]];
-}
-function sprite(rgb, core){
-  var s = document.createElement("canvas"); s.width = s.height = 64;
-  var c = s.getContext("2d"), g = c.createRadialGradient(32, 32, 0, 32, 32, 32), k = rgb.join(",");
-  if (core) g.addColorStop(0, "rgba(255,255,255,.95)");
-  g.addColorStop(core ? 0.18 : 0, "rgba(" + k + ",1)");
-  g.addColorStop(core ? 0.45 : 0.55, "rgba(" + k + "," + (core ? 0.35 : 0.5) + ")");
-  g.addColorStop(1, "rgba(" + k + ",0)");
-  c.fillStyle = g; c.fillRect(0, 0, 64, 64);
-  return s;
+    ? [[65,155,215], [240,105,25], [185,162,242]]
+    : [[22,119,241], [240,105,25], [106,63,192]];
 }
 function theme(){
-  var P = palette();
-  sprites = P.map(function(c){ return sprite(c, true); });
-  softs   = P.map(function(c){ return sprite(c, false); });
+  cols = palette().map(function(c){ return c.join(","); });
   brand = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() || "#1677f1";
-}
-function mk(big){
-  return { x:Math.random() * W, y:Math.random() * H, big:big,
-    r:  big ? 12 + Math.random() * 26 : 1.4 + Math.random() * 2.6,
-    vy: big ? -(4 + Math.random() * 7) : -(10 + Math.random() * 22),
-    sw: Math.random() * 6.283, sws: 0.2 + Math.random() * 0.6,
-    swa: big ? 10 + Math.random() * 20 : 6 + Math.random() * 16,
-    ph: Math.random() * 6.283, c: Math.floor(Math.random() * 4),
-    a:  big ? 0.05 + Math.random() * 0.06 : 0.28 + Math.random() * 0.45 };
-}
-function fill(list, n, big){
-  while (list.length < n) list.push(mk(big));
-  list.length = n;
 }
 function resize(){
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth; H = window.innerHeight;
-  cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+  W = window.innerWidth; H = window.innerHeight; CH = Math.round(H * WAVE_H);
+  cvs.width = Math.round(W * dpr); cvs.height = Math.round(CH * dpr);
   g2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var area = W * H;
-  // keep existing particles across resizes (mobile URL bar) so nothing jumps
-  fill(motes, Math.max(16, Math.min(60, Math.round(area / 24000))), false);
-  fill(bokeh, Math.max(4, Math.min(12, Math.round(area / 110000))), true);
+  if (mqRM.matches && layer.classList.contains("on")) drawWaves(0, true);
 }
 var rzT = 0;
 window.addEventListener("resize", function(){ clearTimeout(rzT); rzT = setTimeout(function(){ if (W) resize(); }, 120); });
-onMq(mqDark, function(){ if (W) theme(); });
+onMq(mqDark, function(){ if (W){ theme(); if (mqRM.matches && layer.classList.contains("on")) drawWaves(0, true); } });
 
 function avg(a, i, j){ var s = 0; for (var k = i; k < j; k++) s += a[k]; return s / (j - i) / 255; }
 
@@ -190,9 +175,38 @@ function placeGlows(t, bass, mid, bl){
     var x = ANCH[i][0] * W + Math.sin(t * SPD[i][0] + i) * W * 0.07,
         y = ANCH[i][1] * H + Math.cos(t * SPD[i][1] + i * 2) * H * 0.06;
     glows[i].style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" +
-      (1 + 0.10 * bass + 0.06 * bl).toFixed(3) + ")";
-    glows[i].style.opacity = Math.min(1, 0.55 + 0.3 * mid + 0.25 * bl).toFixed(3);
+      (1 + 0.14 * bass + 0.08 * bl).toFixed(3) + ")";
+    glows[i].style.opacity = Math.min(1, 0.5 + 0.35 * mid + 0.25 * bl).toFixed(3);
   }
+}
+
+function drawWaves(dt, still){
+  var dark = mqDark.matches, step = Math.max(8, W / 90);
+  g2d.clearRect(0, 0, W, CH);
+  g2d.globalCompositeOperation = dark ? "lighter" : "source-over";
+  for (var i = 0; i < WAVES.length; i++){
+    var w = WAVES[i], lvl = R[w.band],
+        A = w.amp * CH * (0.45 + 0.9 * lvl + 0.35 * bloom), by = w.base * CH;
+    if (!still){
+      var sp = 1.5 * (1 + 1.4 * lvl + 0.8 * bloom);
+      w.p[0] += dt * w.v[0] * sp; w.p[1] += dt * w.v[1] * sp;
+    }
+    g2d.beginPath(); g2d.moveTo(0, CH);
+    for (var x = 0; x <= W + step; x += step){
+      var u = x / W * 6.283;
+      g2d.lineTo(x, by - A * (0.62 * Math.sin(u * w.k[0] + w.p[0]) + 0.38 * Math.sin(u * w.k[1] + w.p[1])));
+    }
+    g2d.lineTo(W, CH); g2d.closePath();
+    // fade in from the crest down, so the top of each wave has no hard edge
+    var a = w.a[dark ? 1 : 0] * (0.75 + 0.35 * lvl + 0.25 * bloom),
+        g = g2d.createLinearGradient(0, by - A * 1.1, 0, CH);
+    g.addColorStop(0, "rgba(" + cols[w.c] + ",0)");
+    // and thin out again toward the bottom so the three layers do not stack up
+    g.addColorStop(0.35, "rgba(" + cols[w.c] + "," + a.toFixed(3) + ")");
+    g.addColorStop(1, "rgba(" + cols[w.c] + "," + (a * 0.3).toFixed(3) + ")");
+    g2d.fillStyle = g; g2d.fill();
+  }
+  g2d.globalCompositeOperation = "source-over";
 }
 
 function pulse(){
@@ -230,38 +244,22 @@ function frame(ts){
   bloom *= Math.exp(-dt * 3.2);
 
   placeGlows(t, R[0], R[2], bloom);
+  drawWaves(dt, false);
 
   for (i = 0; i < bars.length; i++){
     eq[i] += (R[i] - eq[i]) * Math.min(1, dt * 18);
     bars[i].style.transform = "scaleY(" + (0.18 + 0.82 * eq[i]).toFixed(3) + ")";
   }
   if (prog) prog.style.boxShadow = "0 0 " + (3 + 12 * R[0] + 8 * bloom).toFixed(1) + "px " + brand;
-
-  g2d.clearRect(0, 0, W, H);
-  g2d.globalCompositeOperation = mqDark.matches ? "lighter" : "source-over";
-  var speed = 1 + 0.8 * R[0] + 0.6 * bloom;
-  drawSet(bokeh, softs, dt, t, speed, 0.7 + 0.6 * R[0], 1 + 0.15 * R[0]);
-  drawSet(motes, sprites, dt, t, speed, 0.6 + 0.5 * R[3] + 0.5 * bloom, 1 + 0.5 * bloom);
-  g2d.globalAlpha = 1; g2d.globalCompositeOperation = "source-over";
-}
-function drawSet(list, img, dt, t, speed, amp, grow){
-  for (var i = 0; i < list.length; i++){
-    var p = list[i];
-    p.y += p.vy * dt * speed; p.sw += p.sws * dt;
-    if (p.y < -p.r * 2 - 20){ p.y = H + p.r * 2 + 20; p.x = Math.random() * W; }
-    var x = p.x + Math.sin(p.sw) * p.swa, r = p.r * grow * 2.4,
-        tw = 0.65 + 0.35 * Math.sin(t * 2.2 + p.ph);
-    g2d.globalAlpha = Math.min(1, p.a * tw * amp);
-    g2d.drawImage(img[p.c], x - r, p.y - r, r * 2, r * 2);
-  }
 }
 
 function startVisuals(){
   clearTimeout(hideTimer);
   if (!W){ theme(); resize(); }
   layer.classList.add("on");
-  if (mqRM.matches){       // reduced motion: still glows, no drift, no particles
+  if (mqRM.matches){       // reduced motion: still glows and still waves, nothing moves
     placeGlows(0, 0, 0.5, 0);
+    drawWaves(0, true);
     for (var i = 0; i < bars.length; i++) bars[i].style.transform = "scaleY(" + [0.55, 0.85, 0.6, 0.4][i] + ")";
     return;
   }
@@ -273,7 +271,7 @@ function stopVisuals(){
   // let the loop wind down (energies decay) while the layer fades, then stop
   hideTimer = setTimeout(function(){
     cancelAnimationFrame(raf); raf = 0;
-    g2d.clearRect(0, 0, W, H);
+    g2d.clearRect(0, 0, W, CH);
     if (prog) prog.style.boxShadow = "";
   }, 1700);
 }

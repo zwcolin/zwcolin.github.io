@@ -479,7 +479,8 @@ details[open] summary::before{transform:rotate(90deg)}
 #vibe{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
   opacity:0; transition:opacity 1.6s ease}
 #vibe.on{opacity:1}
-#vibe canvas{position:absolute; inset:0; width:100%; height:100%}
+/* wave strip along the bottom; height must match WAVE_H in vibe.js */
+#vibe canvas{position:absolute; left:0; bottom:0; width:100%; height:34%}
 .vg{position:absolute; left:0; top:0; width:72vmax; height:72vmax; margin:-36vmax 0 0 -36vmax;
   border-radius:50%; will-change:transform, opacity}
 .vg1{background:radial-gradient(closest-side, rgba(22,119,241,.20), rgba(22,119,241,0))}
@@ -490,4 +491,5 @@ details[open] summary::before{transform:rotate(90deg)}
   .vg2{background:radial-gradient(closest-side, rgba(240,105,25,.15), rgba(240,105,25,0))}
   .vg3{background:radial-gradient(closest-side, rgba(185,162,242,.17), rgba(185,162,242,0))}
 }
+.music-credit{font-size:13px; line-height:1.6; color:var(--ink3); margin-top:-4px}
 @media print{ .bgm, #vibe{display:none} }
