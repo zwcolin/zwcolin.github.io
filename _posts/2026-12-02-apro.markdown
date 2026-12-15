@@ -1,6 +1,6 @@
 ---
 layout: post
-image: /images/apro.png
+image: /images/apro.jpg
 venue: "Preprint"
 title:  "Measuring Agentic Physical Reasoning"
 authors: Heekyung Lee, <strong>Zirui Wang</strong>, Fiona Ryan, David M. Chan, Trevor Darrell, Yutong Bai
