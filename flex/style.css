@@ -413,3 +413,68 @@ details[open] summary::before{transform:rotate(90deg)}
   .eq{padding:4px 12px 4px 16px}
 }
 .nw{white-space:nowrap}
+
+/* ── background music + ambience ─────────────────────────── */
+/* Floating toggle: bottom-right, clear of the reading column's flow; the label
+   only appears on hover-capable pointers so it never covers text on a phone. */
+/* #id selectors: the page's global button / button[aria-pressed] rules would otherwise win */
+#bgm-btn{position:fixed; z-index:50;
+  right:max(16px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom));
+  width:44px; height:44px; padding:0; border-radius:50%; cursor:pointer;
+  display:grid; place-items:center; color:var(--ink2);
+  border:1px solid var(--rule); background:var(--surface);
+  background:color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:var(--shadow); transform:none; -webkit-tap-highlight-color:transparent;
+  transition:color .2s, background-color .2s, border-color .2s, box-shadow .2s, transform .2s}
+#bgm-btn.on{background:var(--brand); color:#fff; border-color:transparent;
+  box-shadow:0 4px 14px -4px color-mix(in srgb, var(--brand) 65%, transparent)}
+@media (hover:hover){
+  #bgm-btn:hover{color:var(--brand); border-color:var(--axis); box-shadow:var(--shadow-lift); transform:translateY(-1px)}
+  #bgm-btn.on:hover{color:#fff; border-color:transparent}
+}
+.bgm:focus-visible{outline:2px solid var(--brand); outline-offset:3px}
+.bgm > *{grid-area:1/1}
+.bgm-note{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2;
+  stroke-linecap:round; stroke-linejoin:round}
+.bgm-eq{display:none; align-items:flex-end; gap:2.5px; height:16px}
+.bgm-eq i{display:block; width:3px; height:16px; border-radius:2px; background:currentColor;
+  transform-origin:50% 100%; transform:scaleY(.3)}
+.bgm.on .bgm-note{display:none}
+.bgm.on .bgm-eq{display:flex}
+.bgm.loading .bgm-note{animation:bgm-wait 1s ease-in-out infinite}
+@keyframes bgm-wait{50%{opacity:.35}}
+.bgm-ring{width:100%; height:100%; border-radius:50%; border:1.5px solid var(--brand);
+  opacity:0; pointer-events:none}
+.bgm-label{position:absolute; right:calc(100% + 10px); top:50%; transform:translate(6px,-50%);
+  white-space:nowrap; pointer-events:none; opacity:0;
+  font:500 12.5px/1 var(--font-sans); color:var(--ink2);
+  background:var(--surface); border:1px solid var(--rule); border-radius:999px;
+  padding:7px 11px; box-shadow:var(--shadow); transition:opacity .2s, transform .2s}
+@media (hover:hover) and (pointer:fine){
+  .bgm:hover .bgm-label, .bgm:focus-visible .bgm-label{opacity:1; transform:translate(0,-50%)}
+}
+@media (max-width:680px){
+  #bgm-btn{width:40px; height:40px;
+    right:max(12px, env(safe-area-inset-right)); bottom:max(12px, env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){ .bgm.loading .bgm-note{animation:none} }
+
+/* Ambience layer sits under all content (z-index -1 on the root stacking
+   context; body's background paints on the canvas beneath it). Glows hug the
+   viewport edges and cards stay opaque, so the reading column keeps its contrast. */
+#vibe{position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden;
+  opacity:0; transition:opacity 1.6s ease}
+#vibe.on{opacity:1}
+#vibe canvas{position:absolute; inset:0; width:100%; height:100%}
+.vg{position:absolute; left:0; top:0; width:72vmax; height:72vmax; margin:-36vmax 0 0 -36vmax;
+  border-radius:50%; will-change:transform, opacity}
+.vg1{background:radial-gradient(closest-side, rgba(22,119,241,.20), rgba(22,119,241,0))}
+.vg2{background:radial-gradient(closest-side, rgba(240,105,25,.13), rgba(240,105,25,0))}
+.vg3{background:radial-gradient(closest-side, rgba(106,63,192,.14), rgba(106,63,192,0))}
+@media (prefers-color-scheme:dark){
+  .vg1{background:radial-gradient(closest-side, rgba(65,155,215,.26), rgba(65,155,215,0))}
+  .vg2{background:radial-gradient(closest-side, rgba(240,105,25,.15), rgba(240,105,25,0))}
+  .vg3{background:radial-gradient(closest-side, rgba(185,162,242,.17), rgba(185,162,242,0))}
+}
+@media print{ .bgm, #vibe{display:none} }
