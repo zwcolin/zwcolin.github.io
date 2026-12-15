@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /images/edit_dont_imitate.png
 venue: "Preprint"
 title:  "Edit, Don't Imitate: Minimal-Edit On-Policy Distillation for Multimodal Reasoning"
 authors: Wen Ye, Ailin Deng, <strong>Zirui Wang</strong>, Shixing Yu, Han Zhang, Tian Yun, Nikhil Mehta, Tarun Kalluri, Xuefei Cao, Xuezhe Ma, Hengduo Li

@@ -6,6 +6,7 @@ title:  "Thanks for Failing: Better Test-Time Search from Wrong Attempts"
 authors: <strong>Zirui Wang</strong>, Shishir G. Patil, Han Zhang, Wen Ye, Shixing Yu, Yichuan Wang, Qiuyang Mang, Tianyi Jin, Junwei Yu, Jiaxin Ge, Qi Qi, Vishrav Chaudhary, Trevor Darrell, Joseph E. Gonzalez, Ankit Ramchandani
 date:   2026-12-12 00:00:00 +00:00
 website: "/flex/"
+arxiv: "https://arxiv.org/abs/2612.21487"
 code: "https://github.com/facebookresearch/FLEx"
 categories: research
 ---

@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /images/ct_seg.png
 venue: "Preprint"
 title:  "Open-Ended CT Volume Segmentation with Weak Supervision from Language"
 authors: Sanjay Subramanian, Junwei Yu, <strong>Zirui Wang</strong>, Rohil Malpani, Maggie Chung, Adam Yala, Dan Klein, Trevor Darrell

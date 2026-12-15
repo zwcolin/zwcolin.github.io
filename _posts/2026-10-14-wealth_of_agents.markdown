@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /images/wealth_of_agents.png
 venue: "Preprint"
 title:  "The Wealth of Agents: Scaling Agentic AI Across Developers"
 authors: Austin W. Hanjie, Carlos E. Jimenez, <strong>Zirui Wang</strong>, Karthik Narasimhan

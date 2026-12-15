@@ -1,5 +1,6 @@
 ---
 layout: post
+image: /images/insync.png
 venue: "Preprint"
 title:  "InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning"
 authors: Junwei Yu*, Tsung-Han Wu*, <strong>Zirui Wang</strong>, Fangzhou Zhao, Guanyou Li, Joseph E. Gonzalez, Adam Yala, David M. Chan, XuDong Wang, Trevor Darrell
